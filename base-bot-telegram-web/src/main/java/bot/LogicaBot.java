@@ -20,40 +20,61 @@ public class LogicaBot {
             return "Escribe /ayuda para ver los comandos disponibles.";
         }
 
-        String[] partes = mensaje.trim().split("\\s+", 2);
+        String texto = mensaje.trim();
+        if (texto.startsWith("/")) {
+            texto = texto.substring(1);
+        }
+
+        String[] partes = texto.split("\\s+", 2);
         String comando = partes[0].toLowerCase();
         String argumentos = partes.length > 1 ? partes[1].trim() : "";
 
         try {
             switch (comando) {
-                case "/start":
-                case "/ayuda":
+                case "start":
+                case "ayuda":
                     return "Comandos disponibles:\n"
-                            + "/productos - Ver todos los productos\n"
-                            + "/categorias - Ver las categorías\n"
-                            + "/crear nombre,precio,idCategoria - Crear producto\n"
-                            + "Ejemplo: /crear Gorra,150.50,1";
+                            + "• listar - Ver todos los productos\n"
+                            + "• buscar <id> - Buscar un producto por ID\n"
+                            + "• categorias - Ver las categorías y sus productos\n"
+                            + "• agregar nombre,precio,idCategoria - Crear producto\n"
+                            + "  Ejemplo: agregar Gorra,150.50,1";
 
-                case "/productos":
+                case "listar":
+                case "productos":
                     String jsonProductos = api.get("/api/products");
                     if (jsonProductos == null || jsonProductos.equals("[]")) {
                         return "No hay productos registrados.";
                     }
                     return "Lista de productos:\n" + jsonProductos;
 
-                case "/categorias":
+                case "buscar":
+                    if (argumentos.isEmpty()) {
+                        return "Formato incorrecto. Usa: buscar <id>\nEjemplo: buscar 1";
+                    }
+                    int id = Integer.parseInt(argumentos);
+                    String producto = api.get("/api/products/" + id);
+                    if (producto == null) {
+                        return "No se encontró ningún producto con el ID " + id + ".";
+                    }
+                    return "Producto encontrado:\n" + producto;
+
+                case "categorias":
                     String jsonCategorias = api.get("/api/categories");
                     if (jsonCategorias == null || jsonCategorias.equals("[]")) {
                         return "No hay categorías registradas.";
                     }
-                    return "Lista de categorías:\n" + jsonCategorias;
+                    return "Categorías y sus productos:\n" + jsonCategorias;
 
-                case "/crear":
+                case "agregar":
+                case "crear":
                     return crearProducto(argumentos);
 
                 default:
-                    return "Comando no reconocido. Escribe /ayuda para ver opciones.";
+                    return "Comando no reconocido. Escribe ayuda para ver opciones.";
             }
+        } catch (NumberFormatException e) {
+            return "Error: El ID debe ser un número entero válido (Ejemplo: buscar 1).";
         } catch (Exception e) {
             return "Error al comunicar con la API: " + e.getMessage();
         }
@@ -63,7 +84,7 @@ public class LogicaBot {
         String[] datos = argumentos.split(",");
 
         if (datos.length != 3) {
-            return "Formato incorrecto.\nUsa: /crear nombre,precio,idCategoria\nEjemplo: /crear Gorra,150.50,1";
+            return "Formato incorrecto.\nUsa: agregar nombre,precio,idCategoria\nEjemplo: agregar Gorra,150.50,1";
         }
 
         String nombre = datos[0].trim();
@@ -74,7 +95,7 @@ public class LogicaBot {
                 "{\"name\":\"%s\",\"price\":%s,\"idCategory\":%d}",
                 nombre, precio, idCategoria
         );
-        
+
         int estadoHttp = api.post("/api/products", json);
 
         if (estadoHttp == 200 || estadoHttp == 201) {

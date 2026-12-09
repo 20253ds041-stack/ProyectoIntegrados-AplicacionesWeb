@@ -1,7 +1,12 @@
 # ProyectoIntegrados-AplicacionesWeb
 Proyecto integrador que conecta microservicios Spring + Node
 # Como Correr el bot de telegram:
-
+1. Se requiere java 21
+2. Maven
+3. Colocar las credenciales tanto en el token.txt y credenciales.txt:
+   token.txt- se crea el archivo al mismo nivel que pom.xml y se coloca el token que da el bot en telegram colocando el token en una sola linea.
+4. credenciales.txt- Al igual que el token se crea al mismo nivel y se colocan las credenciales del basic auth que se configuraron en el servicio principal con el formato usuario:contrasena.
+5. Finalmente correr el programa desde la clase Main.
 
 links de los servicios:
 Servicio auxiliar:
